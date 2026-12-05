@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Accesso Riservato</title>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --card: #ffffff;
+      --ink: #222526;
+      --muted: #666968;
+      --line: #e4ded3;
+      --sage: #6d8672;
+      --sage-dark: #546b59;
+      --err: #b83b3b;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+    .wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(34, 37, 38, 0.08);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sage-dark);
+      margin-bottom: 10px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+    p.sub {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #faf8f4;
+      color: var(--ink);
+      outline: none;
+    }
+    input[type="password"],
+    .pass-wrap input[type="text"] {
+      padding-right: 68px;
+    }
+    input:focus {
+      border-color: var(--sage);
+      background: #ffffff;
+    }
+    .toggle-btn {
+      position: absolute;
+      right: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--sage);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:hover { background: var(--sage-dark); }
+    .submit-btn:disabled { opacity: 0.65; cursor: wait; }
+    .err {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(184, 59, 59, 0.08);
+      border: 1px solid rgba(184, 59, 59, 0.25);
+      color: var(--err);
+      font-size: 13px;
+      display: none;
+    }
+    .prog-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+    .prog-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .prog-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+    .prog-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--sage);
+      transition: width 0.15s ease;
+    }
+    #app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div id="login-wrap" class="wrap">
+    <form id="login-form" class="card" autocomplete="on">
+      <div class="badge"><span class="dot"></span><span>Area Privata · AES-256</span></div>
+      <h1>Accesso Progetto Casa</h1>
+      <p class="sub">Inserisci le credenziali per decifrare e aprire il dossier completo.</p>
+      <div class="field">
+        <label for="u">Utente</label>
+        <input id="u" name="username" type="text" autocomplete="username" required autofocus />
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <div class="pass-wrap">
+          <input id="p" name="password" type="password" autocomplete="current-password" required />
+          <button id="toggle-p" class="toggle-btn" type="button">Mostra</button>
+        </div>
+      </div>
+      <button id="submit-btn" class="submit-btn" type="submit">Accedi</button>
+      <div id="err-box" class="err"></div>
+      <div id="prog-wrap" class="prog-wrap">
+        <div id="prog-text" class="prog-text">Verifica credenziali...</div>
+        <div class="prog-bar"><div id="prog-fill" class="prog-fill"></div></div>
+      </div>
+    </form>
+  </div>
+  <iframe id="app-frame" title="Progetto Ristrutturazione Casa"></iframe>
+
+  <script>
+    (function () {
+      const form = document.getElementById('login-form');
+      const uEl = document.getElementById('u');
+      const pEl = document.getElementById('p');
+      const toggleBtn = document.getElementById('toggle-p');
+      const submitBtn = document.getElementById('submit-btn');
+      const errBox = document.getElementById('err-box');
+      const progWrap = document.getElementById('prog-wrap');
+      const progText = document.getElementById('prog-text');
+      const progFill = document.getElementById('prog-fill');
+      const loginWrap = document.getElementById('login-wrap');
+      const appFrame = document.getElementById('app-frame');
+
+      toggleBtn.addEventListener('click', () => {
+        const isPass = pEl.type === 'password';
+        pEl.type = isPass ? 'text' : 'password';
+        toggleBtn.textContent = isPass ? 'Nascondi' : 'Mostra';
+      });
+
+      function hexToBytes(hex) {
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = parseInt(hex.substr(i * 2, 2), 16);
+        }
+        return out;
+      }
+
+      async function deriveKey(user, pass, saltHex, iterations) {
+        const secret = user.trim().toLowerCase() + ':' + pass;
+        const raw = new TextEncoder().encode(secret);
+        const baseKey = await crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: hexToBytes(saltHex), iterations, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+      }
+
+      async function fetchDecrypt(url, key) {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        const iv = new Uint8Array(buf, 0, 12);
+        const data = new Uint8Array(buf, 12);
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+      }
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        errBox.style.display = 'none';
+        submitBtn.disabled = true;
+        progWrap.style.display = 'block';
+        progFill.style.width = '8%';
+        progText.textContent = 'Verifica credenziali e derivazione chiave...';
+
+        try {
+          if (!window.crypto || !window.crypto.subtle) {
+            throw new Error('Browser non supportato (Web Crypto HTTPS richiesto).');
+          }
+          const manifestRes = await fetch('vault/manifest.json', { cache: 'no-store' });
+          if (!manifestRes.ok) throw new Error('Manifest non trovato');
+          const manifest = await manifestRes.json();
+
+          const key = await deriveKey(uEl.value, pEl.value, manifest.salt, manifest.iterations);
+          progFill.style.width = '18%';
+          progText.textContent = 'Decifratura pagina...';
+
+          let payloadBuf;
+          try {
+            payloadBuf = await fetchDecrypt('vault/page.enc', key);
+          } catch (_) {
+            throw new Error('AUTH_FAIL');
+          }
+
+          const payload = JSON.parse(new TextDecoder().decode(payloadBuf));
+          const entries = Object.entries(payload.assets);
+          let html = payload.html;
+          let done = 0;
+
+          const batchSize = 6;
+          for (let i = 0; i < entries.length; i += batchSize) {
+            const batch = entries.slice(i, i + batchSize);
+            await Promise.all(batch.map(async ([origPath, encPath]) => {
+              const imgBuf = await fetchDecrypt(encPath, key);
+              const blobUrl = URL.createObjectURL(new Blob([imgBuf], { type: 'image/jpeg' }));
+              html = html.split(origPath).join(blobUrl);
+              done++;
+              const pct = 18 + Math.round((done / entries.length) * 82);
+              progFill.style.width = pct + '%';
+              progText.textContent = 'Decifratura immagini: ' + done + ' / ' + entries.length + '...';
+            }));
+          }
+
+          document.title = 'Progetto Ristrutturazione Casa';
+          appFrame.srcdoc = html;
+          appFrame.style.display = 'block';
+          loginWrap.style.display = 'none';
+        } catch (err) {
+          progWrap.style.display = 'none';
+          errBox.style.display = 'block';
+          errBox.textContent = err.message === 'AUTH_FAIL'
+            ? 'Utente o password non corretti. Riprova.'
+            : 'Errore di caricamento: ' + err.message;
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
